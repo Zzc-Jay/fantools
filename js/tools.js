@@ -106,6 +106,19 @@ const tools = [
       </div>
     </div>`},
 
+  { id:'stroke-sort', group:'文本处理', icon:'画', name:'姓名笔画排序', desc:'按姓氏笔画排列姓名顺序', html:`
+    <div class="card">
+      <label>输入姓名（换行、空格、逗号、顿号分隔）</label>
+      <textarea id="strokeIn" class="textarea-lg" placeholder="张三\n王五\n欧阳明\n李四"></textarea>
+      <div class="btn-group" style="margin-top:12px">
+        <button class="btn btn-primary" onclick="strokeSort()">按姓氏笔画排序</button>
+        <button class="btn" onclick="copyOutput('strokeOut')">复制结果</button>
+        <button class="btn" onclick="document.getElementById('strokeIn').value='';document.getElementById('strokeOut').textContent=''">清空</button>
+      </div>
+      <label>排序结果</label>
+      <div class="output-area" id="strokeOut"></div>
+    </div>`},
+
   // --- 编码与解码 ---
   { id:'ascii', group:'编码与解码', icon:'A', name:'ASCII 码表', desc:'ASCII 字符与编码互查', html:`
     <div class="card">

@@ -515,6 +515,50 @@ function ttTrim(){ const el=document.getElementById('ttIn'); el.value=el.value.s
 function ttShuffle(){ const el=document.getElementById('ttIn'); const a=el.value.split('\n'); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} el.value=a.join('\n'); textStats(); }
 function ttAddLineNo(){ const el=document.getElementById('ttIn'); el.value=el.value.split('\n').map((l,i)=>(i+1)+'. '+l).join('\n'); textStats(); }
 
+// ==================== STROKE SORT ====================
+const _compoundSurnames = [
+  "欧阳","太史","端木","上官","司马","东方","独孤","南宫","万俟","闻人","夏侯","诸葛","尉迟","公羊","赫连","澹台","皇甫","宗政","濮阳","公冶","太叔","申屠","公孙","慕容","仲孙","钟离","长孙","宇文","司徒","鲜于","司空","闾丘","子车","亓官","司寇","巫马","公西","颛孙","壤驷","公良","漆雕","乐正","宰父","谷梁","拓跋","夹谷","轩辕","令狐","段干","百里","呼延","东郭","南门","羊舌","微生","公户","公玉","公仪","梁丘","公仲","公上","公门","公山","公坚","左丘","公伯","西门","公祖","第五","公乘","贯丘","公皙","南荣","东里","东宫","仲长","子书","子桑","即墨","达奚","褚师"
+].sort((a,b)=>b.length-a.length);
+const _strokeCollator = new Intl.Collator("zh-Hans-u-co-stroke", {usage:"sort", sensitivity:"variant"});
+const _pinyinCollator = new Intl.Collator("zh-Hans-u-co-pinyin", {usage:"sort", sensitivity:"variant"});
+
+function _splitName(full) {
+  full = full.trim();
+  const cs = _compoundSurnames.find(s => full.startsWith(s));
+  if(cs) return {surname: cs, given: full.slice(cs.length)};
+  return {surname: full.charAt(0), given: full.slice(1)};
+}
+function _cmpByStroke(a, b) {
+  const len = Math.min(a.length, b.length);
+  for(let i=0;i<len;i++) {
+    const c = _strokeCollator.compare(a[i], b[i]);
+    if(c !== 0) return c;
+    const p = _pinyinCollator.compare(a[i], b[i]);
+    if(p !== 0) return p;
+  }
+  return a.length - b.length;
+}
+function _compareNames(a, b) {
+  const A = _splitName(a), B = _splitName(b);
+  let c = _cmpByStroke(A.surname, B.surname);
+  if(c !== 0) return c;
+  if(A.given.length !== B.given.length) {
+    const firstCmp = _cmpByStroke(A.given.charAt(0), B.given.charAt(0));
+    if(firstCmp !== 0) return firstCmp;
+    return A.given.length - B.given.length;
+  }
+  c = _cmpByStroke(A.given, B.given);
+  if(c !== 0) return c;
+  return a.localeCompare(b, "zh-Hans");
+}
+function strokeSort() {
+  const text = document.getElementById('strokeIn').value;
+  if(!text.trim()) { document.getElementById('strokeOut').textContent=''; return; }
+  const arr = [...new Set(text.split(/[\n\r,，、;；\s]+/).map(s=>s.trim()).filter(Boolean))];
+  arr.sort(_compareNames);
+  document.getElementById('strokeOut').textContent = arr.join('、');
+}
+
 // ==================== CSV/JSON ====================
 function parseCsvLine(line) {
   const cells = [];
