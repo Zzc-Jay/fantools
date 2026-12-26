@@ -1,190 +1,7 @@
-// ==================== BUILD UI ====================
-const groups = [...new Set(tools.map(t=>t.group))];
-const nav = document.getElementById('sidebarNav');
-const main = document.getElementById('mainContent');
-
-groups.forEach(g => {
-  const div = document.createElement('div');
-  div.className = 'nav-group';
-  div.innerHTML = `<div class="nav-group-title">${g}</div>`;
-  tools.filter(t=>t.group===g).forEach(t => {
-    div.innerHTML += `<div class="nav-item" data-id="${t.id}" onclick="showTool('${t.id}')"><span class="icon">${t.icon}</span>${t.name}</div>`;
-  });
-  nav.appendChild(div);
-
-  tools.filter(t=>t.group===g).forEach(t => {
-    const panel = document.createElement('div');
-    panel.className = 'tool-panel';
-    panel.id = 'panel-'+t.id;
-    panel.innerHTML = `<div class="tool-title">${t.name}</div><div class="tool-desc">${t.desc}</div>${t.html}`;
-    main.appendChild(panel);
-  });
-});
-
-function showTool(id) {
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  document.querySelectorAll('.tool-panel').forEach(p=>p.classList.remove('active'));
-  document.querySelector(`.nav-item[data-id="${id}"]`)?.classList.add('active');
-  const panel = document.getElementById('panel-'+id);
-  if(panel) panel.classList.add('active');
-  if(id==='ascii') buildAsciiTable();
-  if(id==='http-status') buildHttpTable();
-  if(id==='timestamp') updateTs();
-  if(id==='cron') cronParse();
-}
-showTool('json-fmt');
-
-function filterTools() {
-  const q = document.getElementById('searchInput').value.toLowerCase();
-  document.querySelectorAll('.nav-item').forEach(n => {
-    n.style.display = n.textContent.toLowerCase().includes(q) ? '' : 'none';
-  });
-  document.querySelectorAll('.nav-group').forEach(g => {
-    const visible = g.querySelectorAll('.nav-item[style=""], .nav-item:not([style])');
-    g.style.display = visible.length ? '' : 'none';
-  });
-}
-
-// ==================== COPY ====================
-function copyOutput(id) {
-  const el = document.getElementById(id);
-  const text = el.tagName==='TEXTAREA'||el.tagName==='INPUT' ? el.value : el.textContent;
-  copyText(text);
-}
-function copyText(text) {
-  navigator.clipboard.writeText(text).then(()=>{
-    const t = document.getElementById('copyToast');
-    t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'), 1500);
-  });
-}
-
 // ==================== UTILS ====================
 function debounce(fn, ms) {
   let timer;
   return function(...args) { clearTimeout(timer); timer = setTimeout(() => fn.apply(this, args), ms); };
-}
-
-// ==================== JSON ====================
-function jsonFmt(mode) {
-  const v = document.getElementById('jsonFmtIn').value;
-  const out = document.getElementById('jsonFmtOut');
-  try {
-    const obj = JSON.parse(v);
-    if(mode==='fmt') out.textContent = JSON.stringify(obj, null, 2);
-    else if(mode==='min') out.textContent = JSON.stringify(obj);
-    else out.textContent = 'JSON 格式正确';
-  } catch(e) { out.textContent = 'JSON 格式错误: ' + e.message; }
-}
-
-// ==================== HTML FORMAT ====================
-function htmlFmt(mode) {
-  const v = document.getElementById('htmlFmtIn').value;
-  const out = document.getElementById('htmlFmtOut');
-  if(mode==='min') { out.textContent = v.replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim(); return; }
-  let result = '', indent = 0;
-  const tokens = v.replace(/>\s*</g, '>\n<').split('\n');
-  tokens.forEach(token => {
-    token = token.trim();
-    if(!token) return;
-    if(token.match(/^<\//) ) indent--;
-    result += '  '.repeat(Math.max(0,indent)) + token + '\n';
-    if(token.match(/^<[^\/!][^>]*[^\/]>$/) && !token.match(/^<(br|hr|img|input|meta|link)/i)) indent++;
-  });
-  out.textContent = result.trim();
-}
-
-// ==================== CSS FORMAT ====================
-function cssFmt(mode) {
-  const v = document.getElementById('cssFmtIn').value;
-  const out = document.getElementById('cssFmtOut');
-  if(mode==='min') { out.textContent = v.replace(/\s*([{}:;,])\s*/g, '$1').replace(/;}/g, '}').replace(/\s+/g,' ').trim(); return; }
-  let result = '', indent = 0;
-  const chars = v.replace(/\s+/g,' ');
-  for(let i=0;i<chars.length;i++){
-    const c = chars[i];
-    if(c==='{') { result += ' {\n'; indent++; result += '  '.repeat(indent); }
-    else if(c==='}') { indent--; result = result.trimEnd()+'\n'+'  '.repeat(indent)+'}\n'+'  '.repeat(indent); }
-    else if(c===';') { result += ';\n'+'  '.repeat(indent); }
-    else { result += c; }
-  }
-  out.textContent = result.trim();
-}
-
-// ==================== SQL FORMAT ====================
-function sqlFmt() {
-  const v = document.getElementById('sqlFmtIn').value;
-  const kws = ['SELECT','FROM','WHERE','AND','OR','ORDER BY','GROUP BY','HAVING','LIMIT','OFFSET','INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','JOIN','LEFT JOIN','RIGHT JOIN','INNER JOIN','OUTER JOIN','ON','UNION','CREATE TABLE','ALTER TABLE','DROP TABLE','AS','IN','NOT','BETWEEN','LIKE','IS','NULL','EXISTS','CASE','WHEN','THEN','ELSE','END'];
-  let sql = v.replace(/\s+/g, ' ').trim();
-  kws.forEach(kw => {
-    const re = new RegExp('\\b'+kw+'\\b', 'gi');
-    sql = sql.replace(re, '\n'+kw.toUpperCase());
-  });
-  document.getElementById('sqlFmtOut').textContent = sql.trim();
-}
-
-// ==================== XML FORMAT ====================
-function xmlFmt(mode) {
-  const v = document.getElementById('xmlFmtIn').value;
-  const out = document.getElementById('xmlFmtOut');
-  if(mode==='min') { out.textContent = v.replace(/>\s+</g, '><').trim(); return; }
-  let result = '', indent = 0;
-  const tokens = v.replace(/>\s*</g, '>\n<').split('\n');
-  tokens.forEach(t => {
-    t = t.trim(); if(!t) return;
-    if(t.match(/^<\//)) indent--;
-    result += '  '.repeat(Math.max(0,indent)) + t + '\n';
-    if(t.match(/^<[^\/!?][^>]*[^\/]>$/)) indent++;
-  });
-  out.textContent = result.trim();
-}
-
-// ==================== JSON/YAML ====================
-function jsonToYaml() {
-  try {
-    const obj = JSON.parse(document.getElementById('jyJson').value);
-    document.getElementById('jyYaml').value = toYaml(obj, 0);
-  } catch(e) { document.getElementById('jyYaml').value = 'JSON 解析错误: '+e.message; }
-}
-function toYaml(obj, indent) {
-  let s = '';
-  const pad = '  '.repeat(indent);
-  if(Array.isArray(obj)) {
-    obj.forEach(v => {
-      if(typeof v === 'object' && v !== null) { s += pad+'- \n'+toYaml(v, indent+1); }
-      else s += pad+'- '+yamlVal(v)+'\n';
-    });
-  } else if(typeof obj === 'object' && obj !== null) {
-    for(const k in obj) {
-      const v = obj[k];
-      if(typeof v === 'object' && v !== null) { s += pad+k+':\n'+toYaml(v, indent+1); }
-      else s += pad+k+': '+yamlVal(v)+'\n';
-    }
-  }
-  return s;
-}
-function yamlVal(v) { return v===null?'null':v===true?'true':v===false?'false':typeof v==='string'?(v.match(/[:#{}[\],&*?|>!%@`]/)?'"'+v+'"':v):''+v; }
-
-function yamlToJson() {
-  try {
-    const lines = document.getElementById('jyYaml').value.split('\n');
-    const result = parseYamlSimple(lines);
-    document.getElementById('jyJson').value = JSON.stringify(result, null, 2);
-  } catch(e) { document.getElementById('jyJson').value = 'YAML 解析错误: '+e.message; }
-}
-function parseYamlSimple(lines) {
-  const obj = {}; let i = 0;
-  while(i < lines.length) {
-    const line = lines[i]; i++;
-    if(!line.trim() || line.trim().startsWith('#')) continue;
-    const m = line.match(/^(\s*)([^:]+):\s*(.*)/);
-    if(m) {
-      const key = m[2].trim(), val = m[3].trim();
-      if(val) { obj[key] = val==='true'?true:val==='false'?false:val==='null'?null:isNaN(val)?val.replace(/^["']|["']$/g,''):Number(val); }
-      else obj[key] = val;
-    }
-  }
-  return obj;
 }
 
 // ==================== MARKDOWN ====================
@@ -208,20 +25,38 @@ function mdPreview() {
     return t;
   }
   function inline(text) {
-    text = escHtml(text);
-    text = text.replace(/`([^`]+)`/g, '<code class="md-inline-code">$1</code>');
-    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    text = text.replace(/~~(.+?)~~/g, '<del>$1</del>');
-    text = text.replace(/\[([^\]]+)\]\(([^\)]+)\)/g, function(_, title, url) {
-      if (/^(javascript|data):/i.test(url)) return _;
-      return '<a href="' + url + '" style="color:var(--primary)" target="_blank" rel="noopener">' + title + '</a>';
-    });
-    text = text.replace(/!\[([^\]]*)\]\(([^\)]+)\)/g, function(_, alt, url) {
-      if (/^(javascript|data):/i.test(url)) return _;
-      return '<img alt="' + alt + '" src="' + url + '" style="max-width:100%">';
-    });
-    return text;
+    function decorate(value) {
+      return escHtml(value)
+        .replace(/\x60([^\x60]+)\x60/g, '<code class="md-inline-code">$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/~~(.+?)~~/g, '<del>$1</del>');
+    }
+    let result = '', from = 0;
+    for (const match of text.matchAll(/(!?)\[([^\]]*)\]\(([^)]+)\)/g)) {
+      const [raw, image, label, href] = match;
+      result += decorate(text.slice(from, match.index));
+      from = match.index + raw.length;
+      let target;
+      try { target = new URL(href, location.href); } catch {}
+      if (!target || !['http:', 'https:'].includes(target.protocol)) {
+        result += escHtml(raw);
+        continue;
+      }
+      const el = document.createElement(image ? 'img' : 'a');
+      if (image) {
+        el.alt = label;
+        el.referrerPolicy = 'no-referrer';
+        el.src = target.href;
+      } else {
+        el.target = '_blank';
+        el.rel = 'noopener noreferrer';
+        el.href = target.href;
+        el.textContent = label || href;
+      }
+      result += el.outerHTML;
+    }
+    return result + decorate(text.slice(from));
   }
   function parseTableRow(line, tag) {
     const cells = line.replace(/^\||\|$/g, '').split('|').map(function(c) { return c.trim(); });
@@ -332,7 +167,7 @@ function buildAsciiTable() {
 }
 
 // ==================== BASE64 ====================
-function b64Encode() { try { const bytes = new TextEncoder().encode(document.getElementById('b64Plain').value); document.getElementById('b64Encoded').value = btoa(String.fromCharCode(...bytes)); } catch(e) { document.getElementById('b64Encoded').value='编码错误: '+e.message; } }
+function b64Encode() { try { const bytes = new TextEncoder().encode(document.getElementById('b64Plain').value); document.getElementById('b64Encoded').value = btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')); } catch(e) { document.getElementById('b64Encoded').value='编码错误: '+e.message; } }
 function b64Decode() { try { const bytes = Uint8Array.from(atob(document.getElementById('b64Encoded').value.trim()), c => c.charCodeAt(0)); document.getElementById('b64Plain').value = new TextDecoder().decode(bytes); } catch(e) { document.getElementById('b64Plain').value='解码错误: '+e.message; } }
 
 // ==================== URL ENCODE ====================
@@ -341,7 +176,7 @@ function urlDecode() { try { document.getElementById('urlPlain').value = decodeU
 
 // ==================== HTML ENTITY ====================
 function hteEncode() { const d=document.createElement('div'); d.textContent=document.getElementById('htePlain').value; document.getElementById('hteEncoded').value=d.innerHTML; }
-function hteDecode() { const d=document.createElement('div'); d.innerHTML=document.getElementById('hteEncoded').value; document.getElementById('htePlain').value=d.textContent; }
+function hteDecode() { const d=document.createElement('textarea'); d.innerHTML=document.getElementById('hteEncoded').value.replaceAll('<','&lt;'); document.getElementById('htePlain').value=d.value; }
 
 // ==================== UNICODE ====================
 function uniEncode() { document.getElementById('uniEncoded').value=[...document.getElementById('uniPlain').value].map(c=>{const cp=c.codePointAt(0);return cp>0xFFFF?'\\u{'+cp.toString(16).toUpperCase()+'}':'\\u'+cp.toString(16).padStart(4,'0');}).join(''); }
@@ -349,12 +184,19 @@ function uniDecode() { try { document.getElementById('uniPlain').value=document.
 
 // ==================== JWT ====================
 function jwtParse() {
-  const v = document.getElementById('jwtIn').value.trim();
-  const parts = v.split('.');
+  const parts = byId('jwtIn').value.trim().split('.');
+  const parse = part => {
+    if (!part) return '';
+    const raw = atob(part.replace(/-/g,'+').replace(/_/g,'/'));
+    const decoded = new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0)));
+    return JSON.stringify(JSON.parse(decoded), null, 2);
+  };
+  byId('jwtHeader').textContent = '';
+  byId('jwtPayload').textContent = '';
   try {
-    document.getElementById('jwtHeader').textContent = parts[0] ? JSON.stringify(JSON.parse(atob(parts[0].replace(/-/g,'+').replace(/_/g,'/'))), null, 2) : '';
-    document.getElementById('jwtPayload').textContent = parts[1] ? JSON.stringify(JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/'))), null, 2) : '';
-  } catch(e) { document.getElementById('jwtPayload').textContent = '解析错误: '+e.message; }
+    byId('jwtHeader').textContent = parse(parts[0]);
+    byId('jwtPayload').textContent = parse(parts[1]);
+  } catch { byId('jwtPayload').textContent = '解析失败，请检查 JWT 格式'; }
 }
 
 // ==================== HASH ====================
@@ -363,7 +205,10 @@ async function hashCalc() {
   const text = document.getElementById('hashIn').value;
   const buf = new TextEncoder().encode(text);
   async function digest(algo) { const h = await crypto.subtle.digest(algo, buf); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
-  document.getElementById('hashMd5').textContent = md5(text);
+  // The legacy helper accepts a byte string. Use the same UTF-8 bytes as Web Crypto.
+  let binary = '';
+  for (let i=0; i<buf.length; i+=8192) binary += String.fromCharCode(...buf.subarray(i,i+8192));
+  document.getElementById('hashMd5').textContent = md5(binary);
   const seq = ++hashSeq;
   const sha1 = await digest('SHA-1');
   if(seq !== hashSeq) return;
@@ -411,7 +256,7 @@ const md5 = (function() {
     a = ii(a, b, c, d, k[8], 6, 1873313359); d = ii(d, a, b, c, k[15], 10, -30611744);
     c = ii(c, d, a, b, k[6], 15, -1560198380); b = ii(b, c, d, a, k[13], 21, 1309151649);
     a = ii(a, b, c, d, k[4], 6, -145523070); d = ii(d, a, b, c, k[11], 10, -1120210379);
-    c = ii(c, d, a, b, k[14], 15, 718787259); b = ii(b, c, d, a, k[5], 21, -343485551);
+    c = ii(c, d, a, b, k[2], 15, 718787259); b = ii(b, c, d, a, k[9], 21, -343485551);
     x[0] = add32(a, x[0]); x[1] = add32(b, x[1]); x[2] = add32(c, x[2]); x[3] = add32(d, x[3]);
   }
   function cmn(q, a, b, x, s, t) { a = add32(add32(a, q), add32(x, t)); return add32((a << s) | (a >>> (32 - s)), b); }
@@ -456,7 +301,7 @@ function regexTest() {
         result += '<span class="regex-match">'+escHtml(m[0])+'</span>';
         lastIdx = m.index + m[0].length;
         matches.push(`匹配 ${++count}: "${m[0]}" (位置 ${m.index}${m.length>1?' 分组: '+m.slice(1).map((g,i)=>`$${i+1}="${g}"`).join(', '):''})`);
-        if(m[0].length===0) re.lastIndex++;
+        if (!m[0].length) re.lastIndex += (re.unicode || re.unicodeSets) && text.codePointAt(re.lastIndex) > 0xffff ? 2 : 1;
       }
       result += escHtml(text.slice(lastIdx));
     } else {
@@ -605,7 +450,7 @@ function jsonToCsv() {
 
 // ==================== UUID/ULID ====================
 function genUuid() {
-  const count = parseInt(document.getElementById('uuidCount').value)||1;
+  const count = boundedNumber('uuidCount');
   const out = [];
   for(let i=0;i<count;i++) {
     out.push(crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&3|8).toString(16)}));
@@ -613,7 +458,7 @@ function genUuid() {
   document.getElementById('uuidOut').textContent = out.join('\n');
 }
 function genUlid() {
-  const count = parseInt(document.getElementById('uuidCount').value)||1;
+  const count = boundedNumber('uuidCount');
   const CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const out = [];
   for(let i=0;i<count;i++) {
@@ -627,14 +472,14 @@ function genUlid() {
 
 // ==================== PASSWORD ====================
 function genPwd() {
-  const len = parseInt(document.getElementById('pwdLen').value)||16;
-  const count = parseInt(document.getElementById('pwdCount').value)||1;
+  const len = boundedNumber('pwdLen');
+  const count = boundedNumber('pwdCount');
   let chars = '';
   if(document.getElementById('pwdUpper').checked) chars+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   if(document.getElementById('pwdLower').checked) chars+='abcdefghijklmnopqrstuvwxyz';
   if(document.getElementById('pwdDigit').checked) chars+='0123456789';
   if(document.getElementById('pwdSymbol').checked) chars+='!@#$%^&*()_+-=[]{}|;:,.<>?';
-  if(!chars) chars='abcdefghijklmnopqrstuvwxyz0123456789';
+  if(!chars) { toast('请至少勾选一种字符'); return; }
   const out = [];
   for(let i=0;i<count;i++){
     let pwd='';
@@ -648,7 +493,7 @@ function genPwd() {
 
 // ==================== LOREM ====================
 function genLorem() {
-  const count = parseInt(document.getElementById('loremCount').value)||3;
+  const count = boundedNumber('loremCount');
   const paras = [
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
     "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
@@ -772,7 +617,7 @@ function byteConv(from) {
   if(isNaN(v)) return;
   const bytes = v * units[from];
   for(const u in units) {
-    if(u!==from) document.getElementById('byte'+u).value = (bytes/units[u]).toFixed(u==='B'?0:4).replace(/\.?0+$/,'');
+    if(u!==from) document.getElementById('byte'+u).value = String(Number((bytes/units[u]).toFixed(u==='B'?0:4)));
   }
 }
 
@@ -820,19 +665,19 @@ function uaParse() {
   const ua = document.getElementById('uaIn').value;
   if(!ua){ document.getElementById('uaResult').innerHTML=''; return; }
   let browser='未知', os='未知', engine='未知';
-  if(ua.includes('Edg/')) browser='Microsoft Edge';
+  if(ua.includes('Opera')||ua.includes('OPR/')) browser='Opera';
+  else if(ua.includes('Edg/')) browser='Microsoft Edge';
   else if(ua.includes('Chrome/')) browser='Google Chrome';
   else if(ua.includes('Firefox/')) browser='Firefox';
   else if(ua.includes('Safari/')&&!ua.includes('Chrome')) browser='Safari';
-  else if(ua.includes('Opera')||ua.includes('OPR/')) browser='Opera';
   if(ua.includes('Windows')) os='Windows';
-  else if(ua.includes('Mac OS')) os='macOS';
-  else if(ua.includes('Linux')) os='Linux';
   else if(ua.includes('Android')) os='Android';
   else if(ua.includes('iPhone')||ua.includes('iPad')) os='iOS';
+  else if(ua.includes('Mac OS')) os='macOS';
+  else if(ua.includes('Linux')) os='Linux';
   if(ua.includes('Gecko/')) engine='Gecko';
   if(ua.includes('AppleWebKit/')) engine='WebKit';
-  if(ua.includes('Blink')) engine='Blink';
+  if(ua.includes('Blink') || ua.includes('Chrome/')) engine='Blink';
   document.getElementById('uaResult').innerHTML = `<table><tbody><tr><td style="width:80px;font-weight:500">浏览器</td><td>${browser}</td></tr><tr><td style="font-weight:500">操作系统</td><td>${os}</td></tr><tr><td style="font-weight:500">引擎</td><td>${engine}</td></tr></tbody></table>`;
 }
 
@@ -843,18 +688,9 @@ function imgToBase64(e) {
   const reader = new FileReader();
   reader.onload = function(ev) {
     document.getElementById('imgB64Out').value = ev.target.result;
-    document.getElementById('imgPreview').innerHTML = `<img src="${ev.target.result}" style="max-width:300px;max-height:200px;border-radius:var(--radius);border:1px solid var(--border)">`;
+    document.getElementById('imgPreview').innerHTML = `<img alt="所选图片预览" src="${ev.target.result}" style="max-width:min(100%,300px);max-height:200px;border-radius:var(--radius);border:1px solid var(--border)">`;
   };
   reader.readAsDataURL(file);
-}
-
-// ==================== QR CODE ====================
-function genQr() {
-  const text = document.getElementById('qrIn').value.trim();
-  if(!text){ document.getElementById('qrOut').innerHTML=''; return; }
-  const size = 200;
-  document.getElementById('qrOut').innerHTML =
-    `<img src="https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}" alt="QR" style="max-width:${size}px;border-radius:4px" onerror="this.parentElement.innerHTML='<p style=color:var(--text2)>生成失败，请检查网络连接</p>'">`;
 }
 
 // ==================== IMAGE COMPOSITING ====================
@@ -922,7 +758,7 @@ function composeRedraw() {
 
 function composeDownload() {
   const canvas = document.getElementById('composeCanvas');
-  if(!canvas || !composeBaseImg) return;
+  if(!canvas || !composeBaseImg) { toast('请先选择底图'); return; }
   const link = document.createElement('a');
   link.download = 'composite.png';
   link.href = canvas.toDataURL('image/png');
@@ -930,6 +766,7 @@ function composeDownload() {
 }
 
 function composeReset() {
+  document.getElementById('baseFile').value = document.getElementById('overlayFile').value = '';
   composeBaseImg = null;
   composeOverlayImg = null;
   if(composeBaseUrl) { URL.revokeObjectURL(composeBaseUrl); composeBaseUrl = null; }
@@ -943,3 +780,79 @@ function composeReset() {
   document.getElementById('composeScaleVal').textContent = '100%';
 }
 
+// Load specialized local libraries only on demand.
+const libraries = new Map();
+function loadLibrary(name) {
+  if (!libraries.has(name)) {
+    const ready = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'js/vendor/' + name + '.js';
+      script.onload = resolve;
+      script.onerror = () => {
+        libraries.delete(name);
+        reject(Error('组件加载失败，请刷新重试'));
+      };
+      document.head.append(script);
+    });
+    libraries.set(name, ready);
+  }
+  return libraries.get(name);
+}
+
+async function jsonToYaml() {
+  try {
+    await loadLibrary('js-yaml-4.3.3');
+    byId('jyYaml').value = jsyaml.dump(JSON.parse(byId('jyJson').value), {schema:jsyaml.JSON_SCHEMA});
+  } catch (e) { toast('转换失败，' + e.message.slice(0,85)); }
+}
+async function yamlToJson() {
+  try {
+    await loadLibrary('js-yaml-4.3.3');
+    const obj = jsyaml.load(byId('jyYaml').value, {schema:jsyaml.JSON_SCHEMA});
+    if (obj === undefined) return toast('请先输入 YAML');
+    // Do not expand arbitrary shared/cyclic YAML graphs into JSON.
+    const seen = new WeakSet();
+    byId('jyJson').value = JSON.stringify(obj, (key,value) => {
+      if (value && typeof value === 'object') {
+        if (seen.has(value)) throw Error('暂不支持重复引用的 YAML 对象');
+        seen.add(value);
+      }
+      return value;
+    }, 2);
+  } catch (e) { toast('转换失败，' + e.message.slice(0,85)); }
+}
+
+async function genQr() {
+  const el = byId('qrOut');
+  el.replaceChildren();
+  if (!byId('qrIn').value.trim()) return toast('请先输入文字或网址');
+  try {
+    await loadLibrary('qrcode-2.0.4');
+    const text = byId('qrIn').value;
+    if (!text.trim()) return;
+    if (new TextEncoder().encode(text).length > 2331) return toast('内容太长，请缩短后再生成');
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr = qrcode(0,'M');
+    qr.addData(text);
+    qr.make();
+    const n = qr.getModuleCount();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = (n + 8)*8;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = 'black';
+    for (let y=0; y<n; y++) {
+      for (let x=0; x<n; x++) if (qr.isDark(y,x)) ctx.fillRect(32+x*8,32+y*8,8,8);
+    }
+    const img = new Image();
+    img.src = canvas.toDataURL();
+    img.alt = '生成的二维码';
+    const link = document.createElement('a');
+    link.href = img.src;
+    link.download = 'qrcode.png';
+    link.className = 'btn';
+    link.textContent = '下载二维码';
+    el.replaceChildren(img,link);
+  } catch (e) { toast(e.message || '二维码生成失败，请缩短内容后重试'); }
+}

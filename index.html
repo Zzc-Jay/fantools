@@ -1,34 +1,93 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FanTools - 编程工具合集</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="FanTools 编程工具合集，提供 JSON 格式化、Base64 编解码、时间戳转换、正则测试、文本对比和二维码生成等浏览器工具。">
+  <title>FanTools · 编程工具合集</title>
+  <link rel="icon" type="image/svg+xml" href="assets/cat.svg">
+  <link rel="preload" as="image" href="assets/desk.webp">
+  <script>
+    try {
+      if (localStorage.getItem('zzc.theme') === 'night') document.documentElement.dataset.theme = 'night';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=desk1">
+  <script defer src="js/icons.js?v=desk1"></script>
+  <script defer src="js/tools.js?v=desk1"></script>
+  <script defer src="js/app.js?v=desk1"></script>
+  <script defer src="js/editor.js?v=desk1"></script>
+  <script defer src="js/workspace.js?v=desk1"></script>
 </head>
 <body>
-
-<div class="main-container">
-  <div class="sidebar">
-    <div class="sidebar-header">
-      <h1>FanTools</h1>
-      <p>编程工具合集</p>
+  <a href="#mainContent" class="skip">跳到当前工具</a>
+  <header class="wrap topbar">
+    <button class="key mobile" id="menu" aria-label="打开工具目录" aria-haspopup="dialog" aria-controls="drawer" type="button" data-icon="menu"></button>
+    <a class="brand" href="./" aria-label="FanTools 工具首页">
+      <img src="assets/cat.svg" width="48" height="44" alt="">
+      <svg class="logo" viewBox="0 0 62 10" width="161" height="26" aria-hidden="true" fill="currentColor">
+        <path d="M0 0h7v2H2v2h4v2H2v4H0zM9 3h5v1h1v6H9V9H8V7h1V6h4V5H9zm1 4v1h3V7zM16 3h2v1h1V3h3v1h1v6h-2V5h-3v5h-2zM24 0h8v2h-3v8h-2V2h-3z"/>
+        <path fill-rule="evenodd" d="M34 3h5v1h1v5h-1v1h-5V9h-1V4h1zm1 2v3h3V5zM42 3h5v1h1v5h-1v1h-5V9h-1V4h1zm1 2v3h3V5z"/>
+        <path d="M49 0h3v8h1v2h-2V9h-1V2h-1zM55 3h6v2h-5v1h5v1h1v2h-1v1h-7V8h6V7h-5V6h-1V4h1z"/>
+      </svg>
+    </a>
+    <span class="subtitle">编程工具合集</span>
+    <div class="bar-actions">
+      <div class="lives" aria-hidden="true">
+        <svg viewBox="0 0 13 12">
+          <g id="heart">
+            <path fill="#171e38" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>
+            <path fill="#e42443" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"/>
+            <path fill="#ff525f" d="M2 1h3v1h1v1h1V2h1V1h2v1h1v3h-1v1H9v1H8v1H7v1H5V8H3V7H2V6H1V2h1z"/>
+            <path fill="#fff7db" d="M2 2h2v1H3v1H2z"/>
+          </g>
+        </svg>
+        <svg viewBox="0 0 13 12"><use href="#heart"/></svg>
+        <svg viewBox="0 0 13 12"><use href="#heart"/></svg>
+      </div>
+      <a class="key" id="home" href="https://zengzhichao.com/" aria-label="返回首页" data-icon="home"><span>返回首页</span></a>
+      <button class="key" type="button" id="theme" aria-label="切换夜间模式">
+        <svg class="moon" aria-hidden="true" viewBox="0 0 22 22">
+          <path fill="#18213e" d="M8 1h5v2h-2v6h2v2h2v1h4v-2h2v5h-2v3h-2v2h-3v1H7v-1H4v-2H2v-3H1V8h1V5h2V3h4z"/>
+          <path fill="#ffd241" d="M7 4h2v6h2v2h2v2h5v2h-2v2h-3v1H8v-1H5v-2H4v-2H3V8h2V6h2z"/>
+          <path fill="#192441" d="M17 1h1v2h2v1h-2v2h-1V4h-2V3h2z"/>
+        </svg>
+        <svg class="sun" aria-hidden="true" viewBox="0 0 22 22">
+          <path d="M10 0h2v4h-2zm0 18h2v4h-2zM0 10h4v2H0zm18 0h4v2h-4zM3 3h3v3H3zm13 0h3v3h-3zM3 16h3v3H3zm13 0h3v3h-3zM8 5h6v2h2v2h1v5h-2v2h-2v1H8v-2H6v-2H5V8h2V7h1z" fill="#ffbb36"/>
+          <path fill="#ffe876" d="M8 7h5v1h2v5h-2v2H9v-1H7V9h1z"/>
+        </svg>
+      </button>
     </div>
-    <div class="sidebar-search">
-      <input type="text" id="searchInput" placeholder="搜索工具..." oninput="filterTools()">
+  </header>
+  <div class="wrap layout">
+    <div id="rail">
+      <nav class="box sidebar" aria-label="工具目录">
+        <div class="search-row">
+          <div class="search" data-icon="search">
+            <input id="searchInput" type="search" autocomplete="off" placeholder="搜索工具…" aria-label="搜索工具" aria-controls="sidebarNav" aria-keyshortcuts="/">
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+          <button class="mobile plain" type="button" id="closeMenu" data-icon="close" aria-label="关闭工具目录"></button>
+        </div>
+        <div id="sidebarNav"></div>
+        <span class="sr" role="status" id="matchCount"></span>
+        <div id="noMatch" hidden>没有匹配的工具<button type="button" class="btn" id="resetFilter">清除搜索</button></div>
+      </nav>
     </div>
-    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <main id="mainContent" tabindex="-1">
+      <div class="box banner">
+        <div class="category" id="category"></div>
+        <h1 id="toolTitle">FanTools 编程工具合集</h1>
+        <p id="description"></p>
+      </div>
+      <noscript>请在浏览器中启用 JavaScript 以使用工具。</noscript>
+    </main>
   </div>
-
-  <div class="main" id="mainContent"></div>
-</div>
-<div class="copy-toast" id="copyToast">已复制到剪贴板</div>
-
-<div class="footer">
-  <span class="footer-right">新功能请留言：<a href="mailto:1045604751@qq.com">1045604751@qq.com</a></span>
-</div>
-
-<script src="js/tools.js"></script>
-<script src="js/app.js"></script>
+  <footer class="wrap">
+    <span>© <span id="year"></span> ZengZhichao</span>
+    <a href="mailto:1045604751@qq.com" data-icon="mail">功能建议<span>1045604751@qq.com</span></a>
+  </footer>
+  <dialog id="drawer" aria-label="工具目录" autofocus></dialog>
+  <div id="copyToast" role="status"></div>
 </body>
 </html>
