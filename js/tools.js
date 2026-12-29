@@ -31,7 +31,7 @@ const tools = [
         </div>
         <div class="col">
           <span class="field-label">预览</span>
-          <div class="output-area" id="mdOut" style="min-height:200px"></div>
+          <div class="output-area" id="mdOut"></div>
         </div>
       </div>
     </div>`},
@@ -147,11 +147,15 @@ const tools = [
     <div class="card">
       <label for="jwtIn">输入 JWT Token</label>
       <textarea id="jwtIn" spellcheck="false" autocomplete="off" class="textarea-sm" placeholder="eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.xxx" oninput="jwtParse()"></textarea>
-      <div style="margin-top:12px">
-        <span class="field-label">Header</span>
-        <div class="output-area" id="jwtHeader"></div>
-        <span class="field-label" style="margin-top:12px">Payload</span>
-        <div class="output-area" id="jwtPayload"></div>
+      <div class="row outputs">
+        <div class="col">
+          <span class="field-label">Header</span>
+          <div class="output-area" id="jwtHeader"></div>
+        </div>
+        <div class="col">
+          <span class="field-label">Payload</span>
+          <div class="output-area" id="jwtPayload"></div>
+        </div>
       </div>
     </div>`},
 
@@ -160,11 +164,11 @@ const tools = [
     <div class="card">
       <label for="hashIn">输入文本</label>
       <textarea id="hashIn" class="textarea-sm" placeholder="Hello World" oninput="debounceHash()"></textarea>
-      <div style="margin-top:12px">
-        <span class="field-label">MD5</span><div class="output-area" id="hashMd5" style="min-height:auto;padding:8px 12px;margin-bottom:8px"></div>
-        <span class="field-label">SHA-1</span><div class="output-area" id="hashSha1" style="min-height:auto;padding:8px 12px;margin-bottom:8px"></div>
-        <span class="field-label">SHA-256</span><div class="output-area" id="hashSha256" style="min-height:auto;padding:8px 12px;margin-bottom:8px"></div>
-        <span class="field-label">SHA-512</span><div class="output-area" id="hashSha512" style="min-height:auto;padding:8px 12px"></div>
+      <div class="hash-results">
+        <span class="field-label">MD5</span><div class="output-area" id="hashMd5"></div>
+        <span class="field-label">SHA-1</span><div class="output-area" id="hashSha1"></div>
+        <span class="field-label">SHA-256</span><div class="output-area" id="hashSha256"></div>
+        <span class="field-label">SHA-512</span><div class="output-area" id="hashSha512"></div>
       </div>
     </div>`},
 
@@ -180,10 +184,16 @@ const tools = [
       </div>
       <label for="regexText">测试文本</label>
       <textarea id="regexText" class="textarea-sm" oninput="regexTest()" placeholder="Hello 123 World 456"></textarea>
-      <span class="field-label" style="margin-top:12px">匹配结果</span>
-      <div class="output-area" id="regexResult"></div>
-      <span class="field-label" style="margin-top:12px">匹配详情</span>
-      <div class="output-area" id="regexMatches" style="min-height:40px"></div>
+      <div class="row outputs">
+        <div class="col">
+          <span class="field-label">匹配结果</span>
+          <div class="output-area" id="regexResult"></div>
+        </div>
+        <div class="col">
+          <span class="field-label">匹配详情</span>
+          <div class="output-area" id="regexMatches"></div>
+        </div>
+      </div>
     </div>`},
   { id:'diff', group:'文本处理', icon:'D', name:'文本对比', desc:'对比两段文本的差异', html:`
     <div class="card">
@@ -228,7 +238,7 @@ const tools = [
         <button type="button" class="btn" onclick="ttShuffle()">打乱</button>
         <button type="button" class="btn" onclick="ttAddLineNo()">加行号</button>
       </div>
-      <div class="inline-group" style="gap:20px;margin-bottom:12px">
+      <div class="inline-group" style="gap:20px">
         <span class="tag" id="ttChars">字符: 0</span>
         <span class="tag" id="ttWords">词数: 0</span>
         <span class="tag" id="ttLines">行数: 0</span>
@@ -392,53 +402,59 @@ const tools = [
 
   // --- 图片工具 ---
   { id:'img-base64', group:'图片工具', icon:'I', name:'图片转 Base64', desc:'图片文件转 Base64 编码', html:`
-    <div class="card">
-      <label for="imgFile">选择图片</label>
-      <input id="imgFile" type="file" accept="image/*" onchange="imgToBase64(event)" style="margin-bottom:12px">
-      <label for="imgB64Out">Base64 结果</label>
-      <textarea id="imgB64Out" class="textarea-lg" readonly></textarea>
-      <div class="btn-group" style="margin-top:8px">
-        <button type="button" class="btn" onclick="copyOutput('imgB64Out')">复制</button>
+    <div class="card media-tool">
+      <div class="media-controls">
+        <label for="imgFile">选择图片</label>
+        <input id="imgFile" type="file" accept="image/*" onchange="imgToBase64(event)" style="margin-bottom:12px">
+        <label for="imgB64Out">Base64 结果</label>
+        <textarea id="imgB64Out" class="textarea-lg" readonly></textarea>
+        <div class="btn-group" style="margin-top:8px">
+          <button type="button" class="btn" onclick="copyOutput('imgB64Out')">复制</button>
+        </div>
       </div>
-      <div id="imgPreview" style="margin-top:12px"></div>
+      <div class="media-preview" id="imgPreview"></div>
     </div>`},
   { id:'qrcode', group:'图片工具', icon:'Q', name:'二维码生成', desc:'在浏览器本地将文字或网址转成二维码', html:`
-    <div class="card">
-      <label for="qrIn">输入内容</label>
-      <textarea id="qrIn" oninput="document.getElementById('qrOut').replaceChildren()" class="textarea-sm" placeholder="https://example.com"></textarea>
-      <div class="btn-group" style="margin-top:8px">
-        <button type="button" class="btn btn-primary" onclick="genQr()">生成二维码</button>
-        <button type="button" class="btn" onclick="document.getElementById('qrOut').innerHTML='';document.getElementById('qrIn').value=''">清空</button>
+    <div class="card media-tool">
+      <div class="media-controls">
+        <label for="qrIn">输入内容</label>
+        <textarea id="qrIn" oninput="document.getElementById('qrOut').replaceChildren()" class="textarea-sm" placeholder="https://example.com"></textarea>
+        <div class="btn-group" style="margin-top:8px">
+          <button type="button" class="btn btn-primary" onclick="genQr()">生成二维码</button>
+          <button type="button" class="btn" onclick="document.getElementById('qrOut').innerHTML='';document.getElementById('qrIn').value=''">清空</button>
+        </div>
       </div>
-      <div id="qrOut" role="status" style="margin-top:12px;text-align:center"></div>
+      <div class="media-preview" id="qrOut" role="status"></div>
     </div>`},
   { id:'img-compose', group:'图片工具', icon:'+', name:'图片拼图', desc:'底图与附加图叠加合成，可调位置和大小', html:`
-    <div class="card">
-      <div class="row">
-        <div class="col">
-          <label for="baseFile">底图（铺满）</label>
-          <input id="baseFile" type="file" accept="image/*" onchange="composeLoadBase(event)">
+    <div class="card media-tool">
+      <div class="media-controls">
+        <div class="row">
+          <div class="col">
+            <label for="baseFile">底图（铺满）</label>
+            <input id="baseFile" type="file" accept="image/*" onchange="composeLoadBase(event)">
+          </div>
+          <div class="col">
+            <label for="overlayFile">附加图（叠加）</label>
+            <input id="overlayFile" type="file" accept="image/*" onchange="composeLoadOverlay(event)">
+          </div>
         </div>
-        <div class="col">
-          <label for="overlayFile">附加图（叠加）</label>
-          <input id="overlayFile" type="file" accept="image/*" onchange="composeLoadOverlay(event)">
+        <div class="row" style="margin-top:12px">
+          <div class="col"><label for="composeScale">缩放比例</label><input type="range" id="composeScale" min="5" max="200" value="100" oninput="composeRedraw()"></div>
+          <div class="col"><span class="field-label">数值</span><span id="composeScaleVal" style="font-family:var(--mono);font-size:.85rem">100%</span></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div class="col"><label for="composeX">X 偏移 (px)</label><input type="number" id="composeX" value="0" oninput="composeRedraw()" step="1"></div>
+          <div class="col"><label for="composeY">Y 偏移 (px)</label><input type="number" id="composeY" value="0" oninput="composeRedraw()" step="1"></div>
+        </div>
+        <div class="btn-group" style="margin-top:12px">
+          <button type="button" class="btn btn-primary" onclick="composeDownload()">导出合成图</button>
+          <button type="button" class="btn" onclick="composeReset()">重置</button>
         </div>
       </div>
-      <div class="row" style="margin-top:12px">
-        <div class="col"><label for="composeScale">缩放比例</label><input type="range" id="composeScale" min="5" max="200" value="100" oninput="composeRedraw()"></div>
-        <div class="col"><span class="field-label">数值</span><span id="composeScaleVal" style="font-family:var(--mono);font-size:.85rem">100%</span></div>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <div class="col"><label for="composeX">X 偏移 (px)</label><input type="number" id="composeX" value="0" oninput="composeRedraw()" step="1"></div>
-        <div class="col"><label for="composeY">Y 偏移 (px)</label><input type="number" id="composeY" value="0" oninput="composeRedraw()" step="1"></div>
-      </div>
-      <div style="margin-top:12px; text-align:center">
+      <div class="media-preview">
         <canvas id="composeCanvas" role="img" aria-label="拼图预览" style="display:none; max-width:100%; border:2px solid var(--border); border-radius:4px"></canvas>
         <div id="composePlaceholder" style="padding:60px 20px; color:var(--text2); font-size:.85rem; border:2px dashed var(--border); border-radius:4px">请选择底图</div>
-      </div>
-      <div class="btn-group" style="margin-top:12px">
-        <button type="button" class="btn btn-primary" onclick="composeDownload()">导出合成图</button>
-        <button type="button" class="btn" onclick="composeReset()">重置</button>
       </div>
     </div>`},
 ];

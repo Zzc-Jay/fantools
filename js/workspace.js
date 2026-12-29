@@ -181,6 +181,7 @@ function showTool(tool, moveFocus) {
     if (id === 'color') colorFromPicker();
   }
   panel.classList.add('active');
+  panel.querySelector('.card')?.scrollTo(0, 0);
   if (id === 'timestamp') updateTs();
   if (moveFocus) main.focus({preventScroll:true});
   window.scrollTo(0,0);

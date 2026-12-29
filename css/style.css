@@ -64,10 +64,9 @@ body {
   background: radial-gradient(circle, var(--dot) 1px, transparent 1.25px) center top / 18px 18px var(--bg);
   font: 1rem/1.5 "Trebuchet MS", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   -webkit-font-smoothing: antialiased;
-  --head: clamp(78px,10svh,98px);
-  --bottom: 70px;
-  --hero: clamp(128px,17svh,166px);
-  --area: calc(100svh - var(--head) - var(--bottom));
+  --head: clamp(64px,10vh,98px);
+  --bottom: clamp(46px,7.5vh,70px);
+  --hero: clamp(112px,17vh,166px);
 }
 a { text-decoration: none; color: inherit }
 a, button, select, summary { touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent }
@@ -129,7 +128,7 @@ main:focus { outline: none }
 .layout { flex: 1; display: grid; grid-template-columns: clamp(242px,19.8vw,282px) minmax(0,1fr); gap: clamp(20px,2vw,32px) }
 .box, .card { border: 2px solid var(--edge); border-radius: 15px; box-shadow: 4px 5px var(--edge); background: var(--card) }
 #rail { min-width: 0 }
-.sidebar { display: flex; flex-direction: column; height: max(420px,var(--area)); position: sticky; top: 12px; padding: 16px 0 10px }
+.sidebar { display: flex; flex-direction: column; height: 100%; padding: 16px 0 10px }
 .search-row { gap: 6px; padding: 0 15px 14px; border-bottom: 1px dashed var(--border) }
 .search { width: 100%; min-width: 0; padding: 0 11px; gap: 8px; background: var(--field); border-radius: var(--radius); border: 1.5px solid #9699ac; color: var(--text2) }
 .search input { width: 100%; height: 41px; color: var(--text); background: none; font-size: .925rem; border: 0; padding: 0; outline: none }
@@ -185,14 +184,14 @@ main { min-width: 0 }
 h1 { font-size: clamp(1.8rem,2.45vw,2.35rem); font-weight: 900; line-height: 1.27; margin: .13em 0; letter-spacing: .01em }
 .banner p { font-size: .95rem; font-weight: 500; max-width: 52% }
 .tool-panel:not(.active) { display: none }
-.toolbar { gap: 13px; height: 90px; padding-top: 3px }
+.toolbar { gap: 13px; height: clamp(70px,10vh,90px); padding-top: 3px; flex: none }
 .toolbar .btn { font-size: .96rem; min-width: 96px }
 .toolbar .btn-primary { min-width: 117px }
 .indent { gap: 8px; border-left: 2px solid var(--border); margin-left: 8px; padding-left: 20px; font-size: .89rem; font-weight: bold }
 .indent select { background: var(--card); border: 1px solid #9495aa; border-radius: 7px; height: 36px; padding-inline: 8px; font-size: .875rem }
 .focus-btn { margin-left: auto }
 .editors { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px }
-.editor { min-width: 0; overflow: hidden; display: flex; flex-direction: column; height: max(390px,calc(var(--area) - var(--hero) - 90px)); background: var(--field) }
+.editor { min-width: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--field) }
 .pane-bar { background: var(--lavender); padding: 0 9px 0 17px; height: 51px; border-bottom: 2px solid var(--edge); flex: none }
 .result .pane-bar { background: var(--mint) }
 .pane-label { font-weight: bold; font-size: 1rem; gap: 9px; margin-right: auto }
@@ -221,8 +220,7 @@ h1 { font-size: clamp(1.8rem,2.45vw,2.35rem); font-weight: 900; line-height: 1.2
 .success { color: var(--green); gap: 4px }
 .error { color: var(--red) }
 .focus-mode :is(#rail,.topbar,.banner,footer) { display: none }
-.focus-mode .layout { grid-template-columns: minmax(0,1fr); width: 96% }
-.focus-mode .editor { height: max(350px,calc(100dvh - 118px)) }
+.focus-mode .layout { grid-template-columns: minmax(0,1fr); width: 96%; padding-bottom: 24px }
 footer { min-height: var(--bottom); justify-content: space-between; font-size: .82rem; color: var(--text2); font-weight: 600; padding-top: 6px }
 footer a { gap: 7px; min-height: 40px }
 #copyToast { position: fixed; z-index: 3; background: var(--text); color: var(--bg); bottom: 46px; max-width: 90%; width: max-content; left: 50%; transform: translate(-50%,8px); padding: 10px 20px; font-size: .94rem; border-radius: 10px; opacity: 0; pointer-events: none; transition: .2s; overflow-wrap: anywhere }
@@ -250,14 +248,14 @@ footer a { gap: 7px; min-height: 40px }
 .card label, .field-label { display: block; font-size: .905rem; font-weight: 600; margin-bottom: 8px }
 .card :is(textarea,input[type=text],input[type=number]), .output-area {
   background: var(--field); color: var(--text); width: 100%; padding: 10px 12px;
-  border-radius: var(--radius); border: 1px solid #9194a6; font: .96rem/1.65 var(--mono); resize: vertical;
+  border-radius: var(--radius); border: 1px solid #9194a6; font: .96rem/1.65 var(--mono);
 }
 .card :is(textarea,input) { display: block; max-width: 100% }
 .card input:is([type=range],[type=checkbox]) { accent-color: var(--primary); cursor: pointer }
 .card input[type=checkbox] { display: inline; width: 18px; height: 18px; vertical-align: middle }
 .card input[type=file] { width: 100% }
 .card input::file-selector-button { padding: 8px; background: var(--primary-light); color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer }
-.card textarea { min-height: 135px }
+.card textarea { min-height: 135px; resize: vertical }
 .card .textarea-lg { min-height: clamp(235px,37svh,520px) }
 .card textarea[readonly], .card .output-area { background: var(--soft); border-color: var(--border) }
 .output-area { min-height: 76px; max-height: 52svh; overflow: auto; white-space: pre-wrap; display: block; text-align: left }
@@ -280,9 +278,71 @@ tr:hover td { background: var(--hover) }
 .diff-line { padding: 2px 8px; white-space: pre-wrap }
 .regex-match { background: var(--regex-match-bg); border-radius: 2px; padding: 0 1px }
 #qrOut img { width: min(320px,100%); margin: 0 auto 16px; image-rendering: pixelated }
-#mdOut { min-height: clamp(235px,37svh,520px) !important; font: 1rem/1.55 "Trebuchet MS", "Microsoft YaHei", sans-serif; white-space: normal }
+#mdOut { font: 1rem/1.55 "Trebuchet MS", "Microsoft YaHei", sans-serif; white-space: normal }
 #mdOut a { color: var(--primary); text-decoration: underline }
 #mdOut img { max-width: 100% }
+.outputs, .hash-results { margin-top: 12px }
+.hash-results .output-area { min-height: 40px; padding: 6px 12px }
+.media-preview { text-align: center }
+.media-preview:empty { display: none }
+
+/* Keep the page frame steady. A tool can scroll inside its card if controls wrap. */
+@media (min-width: 681px) {
+  body { height: 100vh; height: 100dvh; min-height: 480px }
+  .layout, .editors { min-height: 0; grid-template-rows: minmax(0,1fr) }
+  main, .tool-panel.active, .card, .media-controls { display: flex; flex-direction: column; min-height: 0 }
+  .banner, footer { flex: none }
+  .tool-panel.active, .editors { flex: 1 }
+  .card {
+    margin-top: clamp(16px,4vh - 8px,25px);
+    padding-block: clamp(14px,5vh - 17px,30px);
+    overflow: auto;
+    scroll-padding: 10px;
+  }
+  .card > * { flex-shrink: 0 }
+  .card > .output-area, #urlParts { flex-shrink: 1; max-height: none; overflow: auto }
+
+  /* Give tables and editors the space left after labels, actions and stats. */
+  .card:has(.textarea-lg, .row textarea, .outputs, .table-wrap), .card.media-tool { flex: 1 }
+  .card .table-wrap { flex: 1 1 100px; min-height: 100px; max-height: none }
+  #panel-ascii .row, .media-controls .row { flex-wrap: nowrap }
+  .card .row:has(textarea), .card .outputs { flex: 1 1 110px; min-height: 110px }
+  .card .col:has(textarea, #mdOut), .outputs .col { display: flex; flex-direction: column }
+  .card .textarea-lg, .card .col textarea, .media-controls textarea, .card:has(.outputs) textarea,
+  .outputs .output-area, #mdOut, #diffOut, #strokeOut {
+    flex: 1 1 80px; min-height: 76px; max-height: none; resize: none;
+  }
+  .hash-results { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px 14px }
+  .hash-results .field-label { margin: 0 }
+  #hashIn { min-height: 72px; height: 15vh; flex-shrink: 1 }
+
+  .card.media-tool { flex-direction: row; gap: 20px }
+  .media-controls { flex: 1; min-width: 0; min-height: min-content }
+  .media-controls input[type=range] { margin-inline: 0 }
+  .media-preview {
+    flex: 1; min-width: 0; min-height: 180px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .media-preview :is(img, canvas) { max-height: 100%; object-fit: contain; min-height: 0 }
+  #qrOut img { max-height: calc(100% - 64px) }
+  #composePlaceholder { width: 100% }
+}
+@media (min-width: 681px) and (max-height: 700px) {
+  .banner h1 { font-size: 1.8rem }
+  .banner p { font-size: .875rem }
+  .pane-bar { height: 44px }
+  .pane-foot { min-height: 34px; padding-block: 4px }
+  .code-body > * { line-height: 1.48; padding-block: 9px }
+  .card label, .field-label { margin-bottom: 5px }
+  .card textarea.textarea-sm { min-height: 76px }
+  .card .btn-group:not(:last-child) { margin-bottom: 10px }
+  .hash-results .output-area { min-height: 32px; padding-block: 4px; line-height: 1.4 }
+  td, th { padding-block: 6px }
+}
+@media (min-width: 681px) and (max-height: 620px) {
+  body { --head: 60px; --hero: 92px }
+  .banner h1 { margin-block: 0; font-size: 1.6rem }
+}
 @media (max-width: 1160px) {
   .wrap { width: 95% }
   .layout { grid-template-columns: 226px minmax(0,1fr) }
@@ -304,7 +364,6 @@ tr:hover td { background: var(--hover) }
   .indent span { display: none }
 }
 @media (max-width: 880px) {
-  body { --head: 76px; --hero: 130px }
   .wrap { width: calc(100% - 42px) }
   .mobile { display: inline-flex !important }
   #rail, .subtitle { display: none }
@@ -318,9 +377,6 @@ tr:hover td { background: var(--hover) }
   .logo { width: 134px }
   .brand img { width: 41px; height: auto }
   .banner::before { width: min(61%,410px) }
-  .toolbar { height: 79px }
-  .card .row { flex-flow: column nowrap }
-  .col { flex-basis: auto; width: 100% }
   .card :is(input[type=text],input[type=number],textarea) { font-size: 1rem }
   .focus-mode .layout { width: calc(100% - 32px) }
 }
@@ -355,8 +411,12 @@ tr:hover td { background: var(--hover) }
   .code-body > * { font-size: .875rem; padding-block: 10px; line-height: 1.55 }
   .source .code-body > * { font-size: 1rem; line-height: 1.45 }
   .card { margin-top: 19px; border-radius: 12px; padding: 14px }
+  .card .row { flex-flow: column nowrap }
+  .col { flex-basis: auto; width: 100% }
   .box { box-shadow: 3px 4px var(--edge); border-radius: 12px }
   .card .textarea-lg { min-height: 172px }
+  #mdOut { min-height: 200px }
+  .media-preview, .hash-results .output-area + .field-label { margin-top: 12px }
   .card .btn { font-size: .88rem; padding: 7px 11px; min-height: 41px }
   td, th { padding: 7px; font-size: .85rem }
   .table-wrap { max-height: 60svh }
